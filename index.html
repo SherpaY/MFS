@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market Fragmentation Score (MFS) - U.S. Pest Control Industry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="top-nav">
+        <div class="nav-left">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                    <rect width="28" height="28" rx="6" fill="var(--accent)"/>
+                    <path d="M7 14h4l3-7 4 14 3-7h4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="logo-text">MFS</span>
+            </div>
+            <span class="nav-divider"></span>
+            <span class="nav-subtitle">U.S. Pest Control Industry - Structural Fragmentation Analysis</span>
+        </div>
+        <div class="nav-right">
+            <div class="view-toggle" id="viewToggle">
+                <button class="view-btn active" data-view="percentage" title="Percentage View">%</button>
+                <button class="view-btn" data-view="absolute" title="Absolute Revenue View">$</button>
+            </div>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+                <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="admin-btn" id="adminToggle" title="Admin Panel">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <!-- Year Selector -->
+        <div class="year-selector-bar">
+            <label for="yearSelect">Analysis Year</label>
+            <select id="yearSelect"></select>
+            <span class="data-source">Sources: NPMA / Specialty Consultants, Rollins 10-K (SEC), Rentokil Annual Reports, PCT Top 100</span>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-card">
+                <div class="hero-label">Market Fragmentation Score (MFS)</div>
+                <div class="hero-sublabel">0 = fully consolidated (one firm controls all) &nbsp;|&nbsp; 100 = fully fragmented (no firm dominates)</div>
+                <div class="hero-score-container">
+                    <div class="hero-score" id="heroScore">-</div>
+                    <div class="hero-scale">/100</div>
+                </div>
+                <div class="hero-badge" id="heroBadge">-</div>
+                <div class="hero-interpretation" id="heroInterpretation">Select a year to view analysis</div>
+                <div class="hero-yoy" id="heroYoY"></div>
+                <div class="hero-formula">MFS = (0.4 &times; (100 &minus; C5)) + (0.6 &times; (100 &minus; C100))</div>
+            </div>
+        </section>
+
+        <!-- How to Read Section -->
+        <section class="explainer-section">
+            <details class="explainer-details">
+                <summary class="explainer-toggle">How to read this dashboard</summary>
+                <div class="explainer-content">
+                    <div class="explainer-grid">
+                        <div class="explainer-item">
+                            <strong>MFS (Market Fragmentation Score)</strong>
+                            <p>A single 0-100 number measuring how fragmented the U.S. pest control industry is by revenue. Lower = more consolidated (fewer firms control more revenue). Higher = more fragmented (revenue spread among many firms).</p>
+                        </div>
+                        <div class="explainer-item">
+                            <strong>C5 - Top 5 Concentration Ratio</strong>
+                            <p>The percentage of total industry revenue earned by the 5 largest firms (Rentokil/Terminix, Rollins/Orkin, Ecolab, Arrow, Aptive). If C5 = 58%, the top 5 firms earn 58 cents of every dollar spent on pest control.</p>
+                        </div>
+                        <div class="explainer-item">
+                            <strong>C100 - Top 100 Concentration Ratio</strong>
+                            <p>The percentage of total industry revenue earned by the 100 largest firms. This captures how deep consolidation runs beyond just the giants. A rising C100 means mid-size firms are also gaining at independents' expense.</p>
+                        </div>
+                        <div class="explainer-item">
+                            <strong>Independent Share</strong>
+                            <p>What's left after the top 100: the revenue share held by the ~17,000+ small and mid-size operators. This is the M&A acquisition runway - the addressable market for roll-up strategies.</p>
+                        </div>
+                    </div>
+                    <div class="explainer-scale">
+                        <span class="scale-item scale-red">0-19: Dominated</span>
+                        <span class="scale-item scale-orange">20-39: Highly Consolidated</span>
+                        <span class="scale-item scale-yellow">40-59: Mixed</span>
+                        <span class="scale-item scale-lightgreen">60-79: Moderately Fragmented</span>
+                        <span class="scale-item scale-green">80-100: Highly Fragmented</span>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-section">
+            <div class="kpi-card" id="kpiC5">
+                <div class="kpi-header">
+                    <span class="kpi-label">C5 - Top 5 Concentration</span>
+                    <span class="kpi-info" title="C5 measures the combined revenue share of the 5 largest firms (e.g., Rentokil/Terminix, Rollins/Orkin, Ecolab). A higher C5 means more revenue is controlled by a few companies.">?</span>
+                </div>
+                <div class="kpi-description">Revenue held by the 5 largest firms</div>
+                <div class="kpi-value" id="kpiC5Value">-</div>
+                <div class="kpi-unit">% of total industry revenue</div>
+                <div class="kpi-yoy" id="kpiC5YoY"></div>
+                <div class="kpi-abs" id="kpiC5Abs"></div>
+            </div>
+            <div class="kpi-card" id="kpiC100">
+                <div class="kpi-header">
+                    <span class="kpi-label">C100 - Top 100 Concentration</span>
+                    <span class="kpi-info" title="C100 measures the combined revenue share of the 100 largest firms. It captures consolidation depth - how far beyond the top 5 does concentration extend?">?</span>
+                </div>
+                <div class="kpi-description">Revenue held by the 100 largest firms</div>
+                <div class="kpi-value" id="kpiC100Value">-</div>
+                <div class="kpi-unit">% of total industry revenue</div>
+                <div class="kpi-yoy" id="kpiC100YoY"></div>
+                <div class="kpi-abs" id="kpiC100Abs"></div>
+            </div>
+            <div class="kpi-card" id="kpiIndep">
+                <div class="kpi-header">
+                    <span class="kpi-label">Independent Share</span>
+                    <span class="kpi-info" title="The percentage of total industry revenue NOT captured by the top 100 firms - representing the ~17,000+ small and mid-size operators across the U.S.">?</span>
+                </div>
+                <div class="kpi-description">Revenue held by all other operators</div>
+                <div class="kpi-value" id="kpiIndepValue">-</div>
+                <div class="kpi-unit">% of total industry revenue</div>
+                <div class="kpi-yoy" id="kpiIndepYoY"></div>
+                <div class="kpi-abs" id="kpiIndepAbs"></div>
+            </div>
+            <div class="kpi-card kpi-revenue" id="kpiRevenue">
+                <div class="kpi-header">
+                    <span class="kpi-label">Total Industry Revenue</span>
+                    <span class="kpi-info" title="Total U.S. structural pest control service revenue as reported by NPMA / Specialty Consultants, LLC.">?</span>
+                </div>
+                <div class="kpi-description">U.S. structural pest control market</div>
+                <div class="kpi-value" id="kpiRevenueValue">-</div>
+                <div class="kpi-unit">USD</div>
+                <div class="kpi-yoy" id="kpiRevenueYoY"></div>
+            </div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="charts-section">
+            <!-- Row 1 -->
+            <div class="chart-row">
+                <div class="chart-card chart-donut">
+                    <div class="chart-header">
+                        <h3>Industry Share Distribution</h3>
+                        <span class="chart-year" id="donutYear"></span>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="donutChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card chart-bar">
+                    <div class="chart-header">
+                        <h3>Consolidation Depth</h3>
+                        <span class="chart-year" id="barYear"></span>
+                    </div>
+                    <div class="chart-body chart-body-bar">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                    <div class="bar-legend" id="barLegend"></div>
+                </div>
+            </div>
+            <!-- Row 2 -->
+            <div class="chart-row">
+                <div class="chart-card chart-trend">
+                    <div class="chart-header">
+                        <h3>Year-over-Year Trends</h3>
+                        <div class="trend-legend" id="trendLegend">
+                            <span class="legend-item"><span class="legend-dot" style="background:var(--c5-color)"></span>C5</span>
+                            <span class="legend-item"><span class="legend-dot" style="background:var(--c100-color)"></span>C100</span>
+                            <span class="legend-item"><span class="legend-dot" style="background:var(--mfs-color)"></span>MFS</span>
+                        </div>
+                    </div>
+                    <div class="chart-body chart-body-trend">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card chart-gauge">
+                    <div class="chart-header">
+                        <h3>Fragmentation Gauge</h3>
+                        <span class="chart-year" id="gaugeYear"></span>
+                    </div>
+                    <div class="chart-body chart-body-gauge">
+                        <canvas id="gaugeChart"></canvas>
+                        <div class="gauge-labels">
+                            <span class="gauge-label-left">Consolidated</span>
+                            <span class="gauge-label-center" id="gaugeValue">-</span>
+                            <span class="gauge-label-right">Fragmented</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Row 3: Company Performance -->
+            <div class="chart-row">
+                <div class="chart-card chart-firm-rank">
+                    <div class="chart-header">
+                        <h3>Top 10 Firms - Est. U.S. Pest Control Revenue</h3>
+                        <span class="chart-year" id="firmRankYear"></span>
+                    </div>
+                    <div class="chart-body chart-body-firm-rank">
+                        <canvas id="firmRankChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card chart-firm-trend">
+                    <div class="chart-header">
+                        <h3>Firm Revenue Growth (YoY)</h3>
+                        <span class="chart-year" id="firmTrendYear"></span>
+                    </div>
+                    <div class="chart-body chart-body-firm-trend">
+                        <canvas id="firmTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <!-- Row 4: Full-width firm timeline -->
+            <div class="chart-row chart-row-full">
+                <div class="chart-card chart-firm-timeline">
+                    <div class="chart-header">
+                        <h3>Top 10 Revenue Trajectories (2018-2026E)</h3>
+                        <div class="trend-legend" id="firmTimelineLegend"></div>
+                    </div>
+                    <div class="chart-body chart-body-firm-timeline">
+                        <canvas id="firmTimelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            <span>Market Fragmentation Score (MFS) Dashboard - U.S. Pest Control Industry</span>
+            <span>Data: NPMA / Specialty Consultants, Rollins Inc. 10-K (NYSE: ROL), Rentokil Initial plc (LON: RTO), PCT Top 100 | 2025-2026 figures are estimates</span>
+        </footer>
+    </main>
+
+    <!-- Admin Panel Overlay -->
+    <div class="admin-overlay" id="adminOverlay">
+        <div class="admin-panel">
+            <div class="admin-header">
+                <h2>Admin - Data Input</h2>
+                <button class="admin-close" id="adminClose">&times;</button>
+            </div>
+            <div class="admin-body">
+                <form id="adminForm">
+                    <div class="form-group">
+                        <label for="inputYear">Year</label>
+                        <input type="number" id="inputYear" min="2000" max="2040" required placeholder="e.g. 2025">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputTotalRevenue">Total Industry Revenue (USD Billions)</label>
+                        <input type="number" id="inputTotalRevenue" step="0.01" min="0" required placeholder="e.g. 14.20">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputTop5Revenue">Top 5 Revenue (USD Billions)</label>
+                        <input type="number" id="inputTop5Revenue" step="0.01" min="0" required placeholder="e.g. 5.10">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputTop100Revenue">Top 100 Revenue (USD Billions)</label>
+                        <input type="number" id="inputTop100Revenue" step="0.01" min="0" required placeholder="e.g. 6.80">
+                    </div>
+                    <div class="form-validation" id="formValidation"></div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-save">Save & Update Dashboard</button>
+                    </div>
+                </form>
+                <div class="admin-divider"></div>
+                <div class="admin-data-table">
+                    <h3>Stored Data</h3>
+                    <div class="table-container" id="adminTableContainer">
+                        <table id="adminTable">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Total Rev ($B)</th>
+                                    <th>Top 5 ($B)</th>
+                                    <th>Top 100 ($B)</th>
+                                    <th>C5 %</th>
+                                    <th>C100 %</th>
+                                    <th>Indep %</th>
+                                    <th>MFS</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
